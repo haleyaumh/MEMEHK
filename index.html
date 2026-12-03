@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Hong Kong - 3D Virtual Exhibition</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
+        
+        /* Start Screen */
+        #start-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #f7f7f7; z-index: 1000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.5s;
+        }
+        #start-screen h1 { font-size: 5rem; margin: 0; letter-spacing: -0.05em; }
+        #start-screen p { font-size: 1.2rem; color: #555; margin: 10px 0 40px 0; }
+        #enter-btn {
+            padding: 15px 40px; font-size: 1.2rem; background: #111; color: #fff;
+            border: none; cursor: pointer; border-radius: 4px; font-weight: bold;
+        }
+        #enter-btn:hover { background: #e63946; }
+
+        /* UI Overlay for interactions */
+        .ui-panel {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95); padding: 20px 30px; border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; z-index: 500;
+            display: none; font-family: 'Inter', sans-serif;
+        }
+        .ui-panel input { padding: 10px; font-size: 1rem; width: 300px; border: 1px solid #ccc; margin-right: 10px;}
+        .ui-panel button { padding: 10px 20px; background: #111; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+        .ui-panel button:hover { background: #e63946; }
+
+        /* Modal for Meme Popups */
+        #modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 2000; display: none;
+            justify-content: center; align-items: center; color: white; font-size: 4rem; text-align: center;
+        }
+        
+        .crosshair {
+            position: fixed; top: 50%; left: 50%; width: 10px; height: 10px;
+            background: rgba(255,255,255,0.8); border-radius: 50%; transform: translate(-50%, -50%);
+            pointer-events: none; z-index: 100; border: 2px solid black;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Start Screen -->
+    <div id="start-screen">
+        <h1>MEME HONG KONG</h1>
+        <p>Old Pics. New Laughs. Same Hong Kong.</p>
+        <button id="enter-btn">Enter Exhibition</button>
+        <p style="font-size: 0.9rem; color: #888; margin-top: 20px;">Use WASD to move, Mouse to look. Click items to interact.</p>
+    </div>
+
+    <div class="crosshair"></div>
+
+    <!-- Interactive UI Panels -->
+    <div id="booth-panel" class="ui-panel">
+        <h3 style="margin: 0 0 10px 0;">Meme Photobooth</h3>
+        <input type="text" id="booth-input" placeholder="Type your caption..." maxlength="25">
+        <button onclick="applyBoothText()">Capture</button>
+    </div>
+
+    <div id="postcard-panel" class="ui-panel">
+        <h3 style="margin: 0 0 10px 0; color: #e63946;">Postcard Dispensed!</h3>
+        <p id="postcard-text" style="font-size: 1.5rem; font-weight: bold; margin: 0;">食屎啦你</p>
+    </div>
+
+    <div id="modal" onclick="this.style.display='none'">
+        <div id="modal-text">食屎啦你</div>
+    </div>
+
+    <!-- 3D Scene -->
+    <a-scene>
+        <!-- Lighting -->
+        <a-entity light="type: ambient; color: #FFF; intensity: 0.7"></a-entity>
+        <a-entity light="type: directional; color: #FFF; intensity: 0.5; position: -2 3 1"></a-entity>
+
+        <!-- Floor -->
+        <a-plane position="0 0 0" rotation="-90 0 0" width="60" height="60" color="#f4f4f4"></a-plane>
+
+        <!-- Camera Rig -->
+        <a-entity id="rig" position="0 1.6 15" movement-controls="speed: 0.15">
+            <a-entity camera look-controls="pointerLockEnabled: true" position="0 0 0">
+                <!-- Raycaster for clicking -->
+                <a-entity cursor="fuse: false; rayOrigin: mouse" raycaster="objects: .clickable"></a-entity>
+            </a-entity>
+        </a-entity>
+
+        <!-- ================= ZONE 1: ENTRANCE ================= -->
+        <a-text value="MEME\nHONG\nKONG" position="-6 2.5 5" rotation="0 90 0" width="6" color="#111" font="mozillavr"></a-text>
+        <a-text value="Old Pics. New Laughs.\nSame Hong Kong." position="-6 1.2 5" rotation="0 90 0" width="3" color="#555" font="mozillavr"></a-text>
+        <!-- Entrance Arch -->
+        <a-box position="0 1.5 0" width="8" height="3" depth="0.5" color="#fff"></a-box>
+        <a-box position="0 1.5 0" width="6" height="2.5" depth="0.6" color="#f4f4f4"></a-box> <!-- Doorway hole -->
+
+        <!-- ================= ZONE 2: INCONGRUITY & RELIEF ================= -->
+        <!-- Left Wall (Incongruity) -->
+        <a-box position="-6 1.5 -8" width="0.2" height="3" depth="12" color="#fff"></a-box>
+        <a-text value="Incongruity" position="-5.8 2.5 -8" rotation="0 90 0" width="2" color="#111"></a-text>
+        <a-text value="When the unexpected makes us laugh." position="-5.8 2 -8" rotation="0 90 0" width="1.5" color="#555"></a-text>
+        
+        <!-- TV Screen 1 -->
+        <a-box position="-5.8 1.5 -6" width="0.2" height="1.5" depth="2.5" color="#222" class="clickable" data-action="tv">
+            <a-plane position="0.15 0 0" rotation="0 90 0" width="2.3" height="1.3" color="#3498db">
+                <a-text value="食屎啦你" position="0 -0.4 0.1" align="center" color="#fff" width="1.5" font="mozillavr"></a-text>
+            </a-plane>
+        </a-box>
+
+        <!-- Right Wall (Relief) -->
+        <a-box position="6 1.5 -8" width="0.2" height="3" depth="12" color="#fff"></a-box>
+        <a-text value="Relief" position="5.8 2.5 -8" rotation="0 90 0" width="2" color="#111"></a-text>
+        <a-text value="A meme for a good laugh." position="5.8 2 -8" rotation="0 90 0" width="1.5" color="#555"></a-text>
+
+        <!-- Keycaps Interaction -->
+        <a-entity position="5.5 1.2 -8" rotation="0 -90 0">
+            <a-box position="0 0 -1.5" width="0.8" height="0.4" depth="0.8" color="#eee" class="clickable" data-action="keycap" data-meme="食屎啦你">
+                <a-text value="食屎啦你" position="0 0.25 0" align="center" width="1.5" color="#111" font="mozillavr"></a-text>
+            </a-box>
+            <a-box position="0 0 -0.5" width="0.8" height="0.4" depth="0.8" color="#eee" class="clickable" data-action="keycap" data-meme="頂你">
+                <a-text value="頂你" position="0 0.25 0" align="center" width="1.5" color="#111" font="mozillavr"></a-text>
+            </a-box>
+            <a-box position="0 0 0.5" width="0.8" height="0.4" depth="0.8" color="#eee" class="clickable" data-action="keycap" data-meme="打你">
+                <a-text value="打你" position="0 0.25 0" align="center" width="1.5" color="#111" font="mozillavr"></a-text>
+            </a-box>
+            <a-box position="0 0 1.5" width="0.8" height="0.4" depth="0.8" color="#eee" class="clickable" data-action="keycap" data-meme="癡線">
+                <a-text value="癡線" position="0 0.25 0" align="center" width="1.5" color="#111" font="mozillavr"></a-text>
+            </a-box>
+        </a-entity>
+
+        <!-- ================= ZONE 3: SOCIAL IDENTITY ================= -->
+        <!-- Back Wall -->
+        <a-box position="0 1.5 -15" width="12" height="3" depth="0.2" color="#fff"></a-box>
+        <a-text value="Social Identity & Belonging" position="0 2.5 -14.8" align="center" width="6" color="#111"></a-text>
+        <a-text value="A meme that brings us together — or leaves us out?" position="0 2.1 -14.8" align="center" width="4" color="#555"></a-text>
+
+        <!-- Photo Grid (Polaroids) -->
+        <a-entity position="0 1.5 -14.7">
+            <!-- Row 1 -->
+            <a-plane position="-4 0 0" width="0.8" height="1" color="#fff" class="clickable" data-action="tv"><a-text value="Classic TV" position="0 -0.3 0.1" align="center" width="1.5" color="#111"></a-text></a-plane>
+            <a-plane position="-3 0 0" width="0.8" height="1" color="#fff" class="clickable" data-action="tv"><a-text value="Remix" position="0 -0.3 0.1" align="center" width="1.5" color="#111"></a-text></a-plane>
+            <a-plane position="-2 0 0" width="0.8" height="1" color="#fff" class="clickable" data-action="tv"><a-text value="Shared Laughs" position="0 -0.3 0.1" align="center" width="1.5" color="#111"></a-text></a-plane>
+            <a-plane position="-1 0 0" width="0.8" height="1" color="#fff" class="clickable" data-action="tv"><a-text value="Deep Meaning" position="0 -0.3 0.1" align="center" width="1.5" color="#111"></a-text></a-plane>
+            <a-plane position="0 0 0" width="0.8" height="1" color="#fff" class="clickable" data-action="tv"><a-text value="Local Context" position="0 -0.3 0.1" align="center" width="1.5" color="#111"></a-text></a-plane>
+            <a-plane position="1 0 0" width="0.8" height="1" color="#fff" class="clickable" data-action="tv"><a-text value="Online Talk" position="0 -0.3 0.1" align="center" width="1.5" color="#111"></a-text></a-plane>
+            <a-plane position="2 0 0" width="0.8" height="1" color="#fff" class="clickable" data-action="tv"><a-text value="Belonging" position="0 -0.3 0.1" align="center" width="1.5" color="#111"></a-text></a-plane>
+            <a-plane position="3 0 0" width="0.8" height="1" color="#fff" class="clickable" data-action="tv"><a-text value="Exclusion" position="0 -0.3 0.1" align="center" width="1.5" color="#111"></a-text></a-plane>
+        </a-entity>
+
+        <!-- ================= ZONE 4: INTERACTIVE STATIONS ================= -->
+        
+        <!-- Photo Booth (Left) -->
+        <a-box position="-3 1.5 -22" width="4" height="3" depth="3" color="#222" class="clickable" data-action="booth">
+            <!-- Screen inside booth -->
+            <a-plane position="0 0 1.51" width="3" height="2" color="#333">
+                <a-text id="booth-screen-text" value="Key in the meme,\nbe the meme." position="0 0 0.1" align="center" color="#fff" width="2.5" font="mozillavr"></a-text>
+            </a-plane>
+            <a-text value="Meme Photobooth" position="0 1.8 1.6" align="center" color="#fff" width="3"></a-text>
+        </a-box>
+
+        <!-- Postcard Dispenser (Right) -->
+        <a-entity position="3 1.5 -22" class="clickable" data-action="postcard">
+            <!-- Machine Body -->
+            <a-box width="2" height="3" depth="1.5" color="#e0e0e0"></a-box>
+            <a-text value="Meme Postcard\nDispenser" position="0 1 0.76" align="center" color="#111" width="2"></a-text>
+            
+            <!-- The Dispensing Slot & Card -->
+            <a-box position="0 -0.5 0.76" width="1.2" height="0.1" depth="0.1" color="#333"></a-box>
+            <!-- Animated Card (Initially hidden inside) -->
+            <a-entity id="dispensed-card" position="0 -0.5 0">
+                <a-plane position="0 0 0.8" width="0.8" height="1.2" color="#fff" visible="false">
+                    <a-text id="card-text" value="食屎啦你" position="0 -0.3 0.1" align="center" width="2.5" color="#111" font="mozillavr"></a-text>
+                </a-plane>
+            </a-entity>
+        </a-entity>
+
+        <!-- ================= ZONE 5: MESSAGE / EXIT ================= -->
+        <a-box position="0 1.5 -28" width="10" height="3" depth="0.2" color="#fff"></a-box>
+        <a-text value="Our Message" position="0 2.5 -27.8" align="center" width="5" color="#111"></a-text>
+        <a-text value="Memes are not just trivial internet jokes. They are a form of participatory culture, a way to express collective identity, public discourse, and social commentary." 
+                position="0 1.5 -27.8" align="center" width="6" color="#555" wrap-count="40"></a-text>
+        <a-text value="Thank you for visiting." position="0 0.5 -27.8" align="center" width="4" color="#e63946" font="mozillavr"></a-text>
+
+    </a-scene>
+
+    <!-- Interaction Script -->
+    <script>
+        // Handle Start Button & Pointer Lock
+        document.getElementById('enter-btn').addEventListener('click', () => {
+            document.getElementById('start-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('start-screen').style.display = 'none';
+            }, 500);
+            
+            // Request pointer lock on the A-Frame canvas
+            const canvas = document.querySelector('a-scene').canvas;
+            canvas.requestPointerLock = canvas.requestPointerLock || canvas.mozRequestPointerLock;
+            canvas.requestPointerLock();
+        });
+
+        // Raycaster Interaction Logic
+        const scene = document.querySelector('a-scene');
+        
+        // Wait for scene to load
+        scene.addEventListener('loaded', () => {
+            // Select all clickable objects
+            const clickables = document.querySelectorAll('.clickable');
+            
+            clickables.forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const action = el.getAttribute('data-action');
+                    
+                    if (action === 'keycap') {
+                        const memeText = el.getAttribute('data-meme');
+                        showModal(memeText);
+                        playSound(); // Simulated sound
+                    } 
+                    else if (action === 'postcard') {
+                        dispensePostcard();
+                    }
+                    else if (action === 'booth') {
+                        openBooth();
+                    }
+                    else if (action === 'tv') {
+                        showModal("Classic HK Meme!");
+                    }
+                });
+            });
+        });
+
+        // --- Keycap / TV Modal Logic ---
+        function showModal(text) {
+            const modal = document.getElementById('modal');
+            const modalText = document.getElementById('modal-text');
+            modalText.innerText = text;
+            modal.style.display = 'flex';
+        }
+
+        // Simulate a click sound
+        function playSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                oscillator.type = 'square';
+                oscillator.frequency.value = 150;
+                oscillator.connect(audioCtx.destination);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } catch(e) {}
+        }
+
+        // --- Postcard Dispenser Logic ---
+        let isDispensing = false;
+        const memes = ["食屎啦你", "頂你", "打你", "癡線", "你個野壞左啊"];
+        
+        function dispensePostcard() {
+            if (isDispensing) return;
+            isDispensing = true;
+
+            const card = document.getElementById('dispensed-card');
+            const cardPlane = card.querySelector('a-plane');
+            const cardText = document.getElementById('card-text');
+            const panel = document.getElementById('postcard-panel');
+            const panelText = document.getElementById('postcard-text');
+
+            // Pick random meme
+            const randomMeme = memes[Math.floor(Math.random() * memes.length)];
+            cardText.setAttribute('value', randomMeme);
+            panelText.innerText = randomMeme;
+
+            // Reset position
+            card.setAttribute('position', '0 -0.5 0');
+            cardPlane.setAttribute('visible', 'true');
+            panel.style.display = 'block';
+
+            // Animate out (slide forward and drop)
+            let startTime = null;
+            const duration = 1000;
+            
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = timestamp - startTime;
+                
+                // Move Z from 0 to 1.5
+                const z = Math.min(progress / duration * 1.5, 1.5);
+                // Move Y from -0.5 to -0.8 (dropping slightly)
+                const y = -0.5 - (progress / duration * 0.3);
+
+                card.setAttribute('position', `0 ${y} ${z}`);
+
+                if (progress < duration) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // Hide after 3 seconds
+                    setTimeout(() => {
+                        cardPlane.setAttribute('visible', 'false');
+                        panel.style.display = 'none';
+                        isDispensing = false;
+                    }, 3000);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // --- Photo Booth Logic ---
+        const boothPanel = document.getElementById('booth-panel');
+        const boothInput = document.getElementById('booth-input');
+        const boothScreenText = document.getElementById('booth-screen-text');
+
+        function openBooth() {
+            boothPanel.style.display = 'block';
+            boothInput.focus();
+            // Exit pointer lock so user can type
+            document.exitPointerLock();
+        }
+
+        function applyBoothText() {
+            const val = boothInput.value.trim();
+            if (val !== '') {
+                boothScreenText.setAttribute('value', val);
+            }
+            boothPanel.style.display = 'none';
+            boothInput.value = '';
+            // Re-lock pointer
+            document.querySelector('a-scene').canvas.requestPointerLock();
+        }
+
+        // Close booth panel with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                boothPanel.style.display = 'none';
+                document.querySelector('a-scene').canvas.requestPointerLock();
+            }
+        });
+    </script>
+</body>
+</html>
